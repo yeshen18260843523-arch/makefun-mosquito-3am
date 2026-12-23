@@ -1,41 +1,27 @@
-"""A five-star review, left by the mosquito, of your ankle at 3 a.m."""
+"""Tiny nocturnal confession, filed from just above the baseboard."""
 
-from dataclasses import dataclass
 from pathlib import Path
 
-REVIEW = "3:03 a.m., your left ankle by the humming fan: five stars, would dodge your slap again."
-REVIEW_CAP = 100
+# The culprit narrates; the fridge light is his stage cue.
+whine_at = "3:07 a.m."
+ambush_spot = "kitchen doorway"
+calling_card = "signed my name on your left ankle"
+
+confession = (
+    f"{whine_at}, {ambush_spot}: I waited for the fridge light, "
+    f"then {calling_card}."
+)
 
 
-@dataclass(frozen=True)
-class BiteReport:
-    when: str
-    where: str
-    spot: str
-
-    def confirm_in(self, text: str) -> None:
-        for label, fragment in (("time", self.when), ("place", self.where), ("bite spot", self.spot)):
-            if fragment not in text:
-                raise AssertionError(f"review is missing its {label}: {fragment!r}")
-
-
-REPORT = BiteReport(when="3:03 a.m.", where="humming fan", spot="left ankle")
-
-
-def publish_review() -> None:
-    if len(REVIEW) > REVIEW_CAP:
-        raise AssertionError(f"{len(REVIEW)} chars exceeds {REVIEW_CAP}")
-    REPORT.confirm_in(REVIEW)
+def leave_the_note(text: str) -> None:
     output_dir = Path("/output")
-    try:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        target = output_dir / "entry.txt"
-        target.write_bytes(REVIEW.encode("utf-8"))
-    except OSError:
-        target = Path(__file__).resolve().parent / "entry.txt"
-        target.write_bytes(REVIEW.encode("utf-8"))
-    print(f"mosquito-3am: {len(REVIEW)} chars written to {target}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
-    publish_review()
+    # One whine only: a single line, and short enough to fit the contest.
+    if "\n" in confession or len(confession) > 100:
+        raise ValueError("confession must be one line of at most 100 characters")
+    leave_the_note(confession)
